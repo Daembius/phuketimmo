@@ -1,0 +1,34 @@
+{
+  "name": "phuketimmo",
+  "version": "1.0.0",
+  "description": "Bilingual real estate website for Phuket - Site immobilier bilingue pour Phuket",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "install:all": "npm install && npm install --workspace=backend && npm install --workspace=frontend",
+    "build": "npm run build:frontend && npm run build:backend",
+    "build:frontend": "cd frontend && npm run build",
+    "build:backend": "cd backend && npm run build",
+    "start": "cd backend && npm start"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "keywords": [
+    "real-estate",
+    "immobilier",
+    "phuket",
+    "react",
+    "nodejs",
+    "mongodb",
+    "bilingual"
+  ],
+  "author": "Daembius",
+  "license": "MIT"
+}
