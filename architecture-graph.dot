@@ -1,0 +1,127 @@
+digraph PhuketImmoArchitecture {
+    rankdir=TB;
+    node [shape=box, style=filled, fillcolor=lightblue];
+    edge [arrowhead=vee];
+
+    // Backend Structure
+    subgraph cluster_backend {
+        label="Backend (Node.js/Express)";
+        style=filled;
+        color=lightgrey;
+        
+        // Main server
+        server [label="server.js\nMain server entry"];
+        
+        // Routes
+        routes [label="routes/\nAPI endpoints"];
+        auth_route [label="auth.js\nAuthentication"];
+        properties_route [label="properties.js\nProperties API"];
+        upload_route [label="upload.js\nFile uploads"];
+        
+        // Models
+        models [label="models/\nMongoDB schemas"];
+        user_model [label="User.js\nUser model"];
+        property_model [label="Property.js\nProperty model"];
+        
+        // Middleware
+        middleware [label="middleware/\nExpress middleware"];
+        auth_middleware [label="auth.js\nAuthentication"];
+        
+        // Connections
+        server -> {routes, middleware};
+        routes -> {auth_route, properties_route, upload_route};
+        {auth_route, properties_route, upload_route} -> models;
+        {auth_route, properties_route} -> auth_middleware;
+        models -> {user_model, property_model};
+    }
+
+    // Frontend Structure
+    subgraph cluster_frontend {
+        label="Frontend (React/TypeScript)";
+        style=filled;
+        color=lightgreen;
+        
+        // Pages
+        pages [label="pages/\nReact components"];
+        home_page [label="Home.tsx\nHome page"];
+        property_form [label="PropertyForm.tsx\nProperty form"];
+        login_page [label="Login.tsx\nLogin page"];
+        admin_page [label="Admin.tsx\nAdmin panel"];
+        
+        // Components
+        components [label="components/\nReusable components"];
+        property_components [label="Property/\nProperty components"];
+        image_upload [label="ImageUpload.tsx\nImage upload"];
+        map_picker [label="MapPicker.tsx\nMap location picker"];
+        phuket_map [label="PhuketMap.tsx\nInteractive map"];
+        property_filters [label="PropertyFilters.tsx\nFiltering UI"];
+        
+        // Hooks
+        hooks [label="hooks/\nCustom hooks"];
+        use_properties [label="useProperties.ts\nProperties data"];
+        use_property [label="useProperty.ts\nSingle property data"];
+        
+        // API
+        api [label="api/\nAPI services"];
+        api_client [label="index.ts\nAxios client"];
+        auth_service [label="auth.ts\nAuth API"];
+        properties_service [label="properties.ts\nProperties API"];
+        
+        // Utils
+        utils [label="utils/\nUtility functions"];
+        property_utils [label="propertyUtils.ts\nProperty helpers"];
+        
+        // Types
+        types [label="types/\nTypeScript types"];
+        property_types [label="Property.ts\nProperty types"];
+        
+        // Connections
+        pages -> {home_page, property_form, login_page, admin_page};
+        components -> {property_components, image_upload, map_picker, phuket_map, property_filters};
+        property_components -> {image_upload, map_picker, phuket_map, property_filters};
+        hooks -> {use_properties, use_property};
+        api -> {api_client, auth_service, properties_service};
+        utils -> property_utils;
+        types -> property_types;
+        
+        // Page dependencies
+        home_page -> {phuket_map, property_filters, use_properties};
+        property_form -> {image_upload, map_picker, properties_service};
+        login_page -> auth_service;
+        admin_page -> {auth_service, properties_service, use_properties};
+        
+        // Component dependencies
+        image_upload -> api_client;
+        phuket_map -> {use_properties, property_utils, property_types};
+        property_filters -> property_utils;
+        
+        // Hook dependencies
+        use_properties -> properties_service;
+        use_property -> properties_service;
+        {use_properties, use_property} -> property_types;
+        
+        // Service dependencies
+        {auth_service, properties_service} -> api_client;
+    }
+
+    // Database
+    mongodb [label="MongoDB\nDatabase", shape=cylinder, style=filled, fillcolor=lightyellow];
+    
+    // External Services
+    subgraph cluster_external {
+        label="External Services";
+        style=dashed;
+        
+        leaflet [label="Leaflet\nMaps", shape=ellipse];
+        react_router [label="React Router\nNavigation", shape=ellipse];
+        i18next [label="i18next\nInternationalization", shape=ellipse];
+        axios [label="Axios\nHTTP client", shape=ellipse];
+    }
+    
+    // Connections between components
+    {auth_route, properties_route, upload_route} -> mongodb [style=dashed];
+    {phuket_map, map_picker} -> leaflet;
+    pages -> react_router;
+    pages -> i18next;
+    api_client -> axios;
+}

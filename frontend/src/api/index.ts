@@ -1,5 +1,5 @@
-import axios, { AxiosInstance } from 'axios';
-import { API_BASE_URL } from '../config/api';
+import axios, { AxiosInstance } from 'axios'
+import { API_BASE_URL } from '../config/api'
 
 // Create axios instance with default config
 const apiClient: AxiosInstance = axios.create({
@@ -7,21 +7,21 @@ const apiClient: AxiosInstance = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-});
+})
 
 // Request interceptor to add auth token
 apiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('token')
     if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
+      config.headers.Authorization = `Bearer ${token}`
     }
-    return config;
+    return config
   },
   (error) => {
-    return Promise.reject(error);
+    return Promise.reject(error)
   }
-);
+)
 
 // Response interceptor for error handling
 apiClient.interceptors.response.use(
@@ -29,26 +29,26 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       // Token expired or invalid
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      window.location.href = '/login';
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      window.location.href = '/login'
     }
-    return Promise.reject(error);
+    return Promise.reject(error)
   }
-);
+)
 
-export default apiClient;
+export default apiClient
 
 // Helper function for file uploads
 export const uploadFile = async (file: File): Promise<string> => {
-  const formData = new FormData();
-  formData.append('image', file);
+  const formData = new FormData()
+  formData.append('image', file)
 
   const response = await apiClient.post('/api/upload', formData, {
     headers: {
       'Content-Type': 'multipart/form-data',
     },
-  });
+  })
 
-  return `${API_BASE_URL}${response.data.data.url}`;
-};
+  return response.data.url
+}
